@@ -1,0 +1,2 @@
+ok - claude ship and scout spawns wire the compaction capture to the task data dir, secondmates stay unwired
+ok - claude hooks open on UserPromptSubmit and close on Stop, StopFailure, and SessionEnd

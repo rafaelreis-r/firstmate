@@ -1,0 +1,7 @@
+1..5
+ok - snapshot keeps verbatim assistant prose and steers the compaction summary at the scout report
+ok - snapshot keeps only the newest prose within the cap and appends per compaction
+ok - remind tells the model which file to merge into, report.md for scouts and precompact-notes.md for ships
+ok - the hook reads the role from the task meta at run time, so a promoted scout writes ship notes
+ok - unreadable payloads, transcripts, and data dirs never fail the hook
+FM_TEST_COMPLETE
