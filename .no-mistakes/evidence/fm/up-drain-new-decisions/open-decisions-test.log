@@ -1,0 +1,15 @@
+ok - a needs-decision buried under later routine/other-key lines still reports as open
+ok - an over-long open decision is cut to its per-item budget with the shared truncation marker
+ok - an explicit resolved [key=X] closes the keyed decision
+ok - a later unrelated terminal line never clears an open decision
+ok - a reserved decision key can only be opened or closed by its owning library
+ok - no open decisions across the fleet prints nothing
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 2473085.1796403514.6pWzGB
+ok - the open-decision section is fleet-wide, not scoped to this drain's own queued records
+ok - a buried open decision surfaces even when the wake queue itself is empty
+ok - the fleet-wide decision scan does not follow status symlinks
+ok - a decision first seen by a main drain is flagged new once; a changed or reopened one is flagged again; the standing list is unchanged
+ok - the supervision engine's drains never consume the new-decision flag main has not seen
+ok - a failed output consumer leaves the new-decision flag for the next drain
+ok - a decision raised after a main drain that found no status file is flagged new
+ok - an identical reopen between two main drains is not flagged new and stays in the standing list

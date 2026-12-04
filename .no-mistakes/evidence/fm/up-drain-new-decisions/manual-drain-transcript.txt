@@ -1,0 +1,70 @@
+$ [1 empty main drain (no status files)] FM_STATE_OVERRIDE=<tmp> bin/fm-wake-drain.sh
+exit=0
+--- presented record lines: 0 (exists: yes)
+
+$ [2 first decision after empty drain -> expect NEW] FM_STATE_OVERRIDE=<tmp> bin/fm-wake-drain.sh
+NEW OPEN DECISIONS (first drain since they opened or changed - act on each this turn, tell the captain or answer it, and never leave one for a later drain; they are also in the OPEN DECISIONS list below):
+mate [key=db] needs-decision: pick postgres or sqlite
+OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+mate [key=db] needs-decision: pick postgres or sqlite
+OPEN DECISIONS: close one by answering it: bin/fm-send.sh <task> --resolve-key <key> '<answer>'
+OPEN DECISIONS: <key> is the [key=...] printed before the verb; a token inside a note is prose, not a key.
+exit=0
+--- presented record lines: 1 (exists: yes)
+
+$ [3 same decision again -> expect no NEW, still in standing list] FM_STATE_OVERRIDE=<tmp> bin/fm-wake-drain.sh
+OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+mate [key=db] needs-decision: pick postgres or sqlite
+OPEN DECISIONS: close one by answering it: bin/fm-send.sh <task> --resolve-key <key> '<answer>'
+OPEN DECISIONS: <key> is the [key=...] printed before the verb; a token inside a note is prose, not a key.
+exit=0
+--- presented record lines: 1 (exists: yes)
+
+$ [4 second decision opens -> expect NEW only for creds] FM_STATE_OVERRIDE=<tmp> bin/fm-wake-drain.sh
+NEW OPEN DECISIONS (first drain since they opened or changed - act on each this turn, tell the captain or answer it, and never leave one for a later drain; they are also in the OPEN DECISIONS list below):
+mate [key=creds] blocked: need API token
+OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+mate [key=db] needs-decision: pick postgres or sqlite
+mate [key=creds] blocked: need API token
+OPEN DECISIONS: close one by answering it: bin/fm-send.sh <task> --resolve-key <key> '<answer>'
+OPEN DECISIONS: <key> is the [key=...] printed before the verb; a token inside a note is prose, not a key.
+exit=0
+--- presented record lines: 2 (exists: yes)
+
+$ [5 note changed -> expect NEW for db] FM_STATE_OVERRIDE=<tmp> bin/fm-wake-drain.sh
+NEW OPEN DECISIONS (first drain since they opened or changed - act on each this turn, tell the captain or answer it, and never leave one for a later drain; they are also in the OPEN DECISIONS list below):
+mate [key=db] needs-decision: pick postgres, sqlite, or mysql
+OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+mate [key=creds] blocked: need API token
+mate [key=db] needs-decision: pick postgres, sqlite, or mysql
+OPEN DECISIONS: close one by answering it: bin/fm-send.sh <task> --resolve-key <key> '<answer>'
+OPEN DECISIONS: <key> is the [key=...] printed before the verb; a token inside a note is prose, not a key.
+exit=0
+--- presented record lines: 2 (exists: yes)
+
+$ [6 creds resolved] FM_STATE_OVERRIDE=<tmp> bin/fm-wake-drain.sh
+OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+mate [key=db] needs-decision: pick postgres, sqlite, or mysql
+OPEN DECISIONS: close one by answering it: bin/fm-send.sh <task> --resolve-key <key> '<answer>'
+OPEN DECISIONS: <key> is the [key=...] printed before the verb; a token inside a note is prose, not a key.
+exit=0
+--- presented record lines: 1 (exists: yes)
+
+$ [7 creds reopened after an observed resolution -> expect NEW] FM_STATE_OVERRIDE=<tmp> bin/fm-wake-drain.sh
+NEW OPEN DECISIONS (first drain since they opened or changed - act on each this turn, tell the captain or answer it, and never leave one for a later drain; they are also in the OPEN DECISIONS list below):
+mate [key=creds] blocked: need API token
+OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+mate [key=db] needs-decision: pick postgres, sqlite, or mysql
+mate [key=creds] blocked: need API token
+OPEN DECISIONS: close one by answering it: bin/fm-send.sh <task> --resolve-key <key> '<answer>'
+OPEN DECISIONS: <key> is the [key=...] printed before the verb; a token inside a note is prose, not a key.
+exit=0
+--- presented record lines: 2 (exists: yes)
+
+$ [8 upgrade: record deleted, 2 decisions already open -> expect baseline only, no NEW]
+OPEN DECISIONS (still open, folded from the durable status logs - not just the latest line):
+mate [key=db] needs-decision: pick postgres, sqlite, or mysql
+mate [key=creds] blocked: need API token
+OPEN DECISIONS: close one by answering it: bin/fm-send.sh <task> --resolve-key <key> '<answer>'
+OPEN DECISIONS: <key> is the [key=...] printed before the verb; a token inside a note is prose, not a key.
+exit=0 record lines: 2
