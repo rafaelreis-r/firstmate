@@ -1,0 +1,91 @@
+== tests/fm-wake-drain-open-decisions.test.sh
+ok - a needs-decision buried under later routine/other-key lines still reports as open
+ok - an over-long open decision is cut to its per-item budget with the shared truncation marker
+ok - an explicit resolved [key=X] closes the keyed decision
+ok - a later unrelated terminal line never clears an open decision
+ok - a reserved decision key can only be opened or closed by its owning library
+ok - no open decisions across the fleet prints nothing
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 2889195.1796464300.td83op
+ok - the open-decision section is fleet-wide, not scoped to this drain's own queued records
+ok - a buried open decision surfaces even when the wake queue itself is empty
+ok - the fleet-wide decision scan does not follow status symlinks
+ok - a decision first seen by a main drain is flagged new once; a changed or reopened one is flagged again; the standing list is unchanged
+ok - the supervision engine's drains never consume the new-decision flag main has not seen
+ok - a failed output consumer leaves the new-decision flag for the next drain
+ok - a decision raised after a main drain that found no status file is flagged new
+ok - an identical reopen between two main drains is not flagged new and stays in the standing list
+ok - multibyte NEW decisions stay inside the byte caps and the omitted ones are new on the next drain
+exit=0
+== tests/fm-wake-drain-open-decisions-cursor.test.sh
+ok - terminal supersession reaches whole-file reads, incremental drains, old caches, and captured spans
+ok - folded decisions are rebuilt when task-kind evidence changes
+ok - a truncated/rewritten log falls back to a full re-fold instead of dropping or misreading the decision
+ok - a same-size file rotation (new inode) is detected and falls back to a full re-fold
+ok - a failed presentation read preserves status state for retry
+ok - a cursor-cache read failure refolds decisions without replaying handled unread status
+ok - a pre-fix cursor is rebuilt so a previously skipped corr-tagged decision surfaces
+ok - an old fold cache is rebuilt once before same-version incremental reads resume
+ok - a buried decision survives many growing drains with bounded read cost, and resolution durably clears it at bounded cost too
+exit=0
+== tests/fm-wake-drain-outcome-backstop.test.sh
+ok - a newest keyless done, blocked, or needs-decision event with no newer branch outcome surfaces on the next main drain
+ok - a newer task-matching branch outcome suppresses the backstop and routine latest events stay silent
+ok - only a strictly newer outcome for the same task can suppress its latest captain event
+ok - a branch annotation and queue acknowledgement cannot consume the main drain's loss backstop
+ok - status byte position distinguishes handled and later same-second events
+ok - drain cost and suppression are independent of append-only outcome history
+ok - backstop receipts prevent repeats without consuming delayed signal annotations
+ok - a failed output consumer leaves the backstop unacknowledged for retry
+ok - receipt failure may repeat a presented backstop but cannot lose it
+ok - captain-facing decisions rejected by the fold surface once
+ok - a missing outcome index self-heals on the first drain and suppresses its handled status
+ok - a fresh home with a status log and no index surfaces the backstop on its first drain
+ok - a genuine outcome-store fault fails closed without Pi-specific restart advice
+ok - held-lock initialization rejects callers outside the lock owner's process tree
+ok - held-lock initialization accepts a descendant of the outcome lock owner
+ok - index self-heal runs only while the outcome lock is held
+ok - an over-bound unclassifiable routine event stays silent
+ok - the outcome backstop caps each item and its total task output deterministically
+exit=0
+== tests/fm-wake-drain-unread-status.test.sh
+ok - a brand-new note: after presentation is surfaced without replaying handled lines
+ok - a queued status signal annotates every unread note, not only the newest
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 2988379.1796464433.3H6FQa
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 2988379.1796464433.3H6FQa
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 2988379.1796464433.3H6FQa
+ok - a pending-reply resolution buried under a later note surfaces once and closes OPEN DECISIONS
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 2990123.1796464436.1r6zO8
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 2990123.1796464436.1r6zO8
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 2990123.1796464436.1r6zO8
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 2990123.1796464436.1r6zO8
+ok - a self-announced pending-reply close does not wake yet still surfaces once in UNREAD STATUS
+ok - unread status over the former byte cap preserves every line
+ok - presentation cursor advances only through its captured endpoint
+ok - a reused task id starts its replacement status log unread at byte zero
+ok - fallback identity still presents and advances status state
+ok - snapshot failures are reported visibly
+ok - OPEN DECISIONS still folds needs-decision/blocked independently of unread notes
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 1 --recovery-generation 3001256.1796464450.NwiexG
+ok - an empty-queue backstop presentation still preserves the status for its later signal annotation
+ok - routine working and branch-covered done lines print nothing on an empty-queue drain
+exit=0
+== tests/fm-codex-stop-park.test.sh
+ok - an unconfigured home keeps the foreground checkpoint and every park hook is inert
+ok - the park admits numeric releases >=0.163.0 and fails closed on other version output
+ok - the single-flight claim admits one park, which delivers its wake through the native queue
+ok - a Stop that meets a delivered park's claim held 1s waits for its release and rearms
+ok - a Stop that meets a delivering park's claim held 4s waits for its release and rearms
+ok - a failed native queue delivery latches the session to foreground fallback
+ok - a latched fallback does not force a Stop turn when nothing needs supervision
+ok - a queued result left when supervision ends is delivered once and recorded as delivered
+ok - a failed final delivery of a queued result latches the session to foreground fallback
+ok - an empty queue when supervision ends records idle with no delivery
+ok - a repeated arm failure latches the session to foreground fallback
+ok - a session resumed under a replaced Codex process re-registers with the lock its digest re-takes, parks quietly, and delivers one wake
+ok - resume re-registration refuses a live foreign owner, an unsupported release, a latched fallback, a non-TUI session, another session's Stop, and a lock taken elsewhere
+ok - a delayed resume waits for the lock claim and leaves the winning session's registration intact
+ok - a held lock claim never delays a lock-owning session start and bounds a resume's wait without registering
+ok - a needs-decision written after an expired checkpoint while no watcher ran is queued once, re-enters the resumed session once, and the re-armed park stays quiet
+ok - the watcher exits when the park owner bound to it is gone
+ok - the model-free Codex host keeps one watcher across quiet boundaries with no model output and warm-compacts on the restarted clock
+exit=0
